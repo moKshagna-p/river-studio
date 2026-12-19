@@ -1,7 +1,7 @@
-#define MyAppName "Godot Engine"
+#define MyAppName "River Studio"
 #define MyAppVersion "4.7.2"
-#define MyAppPublisher "Godot Engine contributors"
-#define MyAppURL "https://godotengine.org/"
+#define MyAppPublisher "River contributors"
+#define MyAppURL "https://github.com/moKshagna-p/river-studio/"
 #define MyAppExeName "godot.exe"
 
 [Setup]
@@ -17,8 +17,8 @@ AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
 AppComments=Godot Engine editor
 ChangesEnvironment=yes
-DefaultDirName={localappdata}\Godot
-DefaultGroupName=Godot Engine
+DefaultDirName={localappdata}\River Studio
+DefaultGroupName=River Studio
 AllowNoIcons=yes
 UninstallDisplayIcon={app}\{#MyAppExeName}
 #ifdef App32Bit
