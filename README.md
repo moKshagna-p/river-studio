@@ -1,76 +1,77 @@
-# Godot Engine
+# River Studio
 
 <p align="center">
-  <a href="https://godotengine.org">
-    <img src="misc/logo/logo_outlined.svg" width="400" alt="Godot Engine logo">
-  </a>
+  <img src="misc/logo/river.png" width="128" alt="River logo">
 </p>
 
-## 2D and 3D cross-platform game engine
+<p align="center"><b>A game editor built on Godot, powered by River's Rust engine.</b></p>
 
-**[Godot Engine](https://godotengine.org) is a feature-packed, cross-platform
-game engine to create 2D and 3D games from a unified interface.** It provides a
-comprehensive set of [common tools](https://godotengine.org/features), so that
-users can focus on making games without having to reinvent the wheel. Games can
-be exported with one click to a number of platforms, including the major desktop
-platforms (Linux, macOS, Windows), mobile platforms (Android, iOS), as well as
-Web-based platforms and [consoles](https://godotengine.org/consoles).
+River Studio is a fork of [Godot Engine](https://godotengine.org) 4.7.2. You get Godot's editor, scene tree, inspector, animation and asset tools. River adds a Rust runtime for simulation, rewind and deterministic replay, and a Metal 3D renderer that draws straight into the editor.
 
-## Free, open source and community-driven
+![River Studio editing the Harbor scene with River's 3D renderer](misc/logo/river_studio.png)
 
-Godot is completely free and open source under the very permissive [MIT license](https://godotengine.org/license).
-No strings attached, no royalties, nothing. The users' games are theirs, down
-to the last line of engine code. Godot's development is fully independent and
-community-driven, empowering users to help shape their engine to match their
-expectations. It is supported by the [Godot Foundation](https://godot.foundation/)
-not-for-profit.
+## Why River
 
-Before being open sourced in [February 2014](https://github.com/godotengine/godot/commit/0b806ee0fc9097fa7bda7ac0109191c9c5e0a1ac),
-Godot had been developed by [Juan Linietsky](https://github.com/reduz) and
-[Ariel Manzur](https://github.com/punto-) for several years as an in-house
-engine, used to publish several work-for-hire titles.
+- **Lower memory use.** River used less peak memory than Godot in all 18 rendering workloads we tested, usually about a fifth as much.
+- **Fast 2D drawing.** Redrawing 20,000 shapes every frame ran at 94 FPS in River and 12 FPS in Godot.
+- **Fast physics queries.** 10,000 2D raycasts took 1.8 ms in River and 59 ms in Godot, and both returned the same hits.
+- **Rewind and replay.** River can rewind a running game and replay it, and the replayed frames match the originals byte for byte.
+- **Native Metal 3D.** On macOS, River's renderer shares its GPU textures with the editor, so frames aren't copied back to the CPU. It supports PBR materials, 4× MSAA, frustum culling and mesh LOD.
 
-![Screenshot of a 3D scene in the Godot Engine editor](https://raw.githubusercontent.com/godotengine/godot-design/master/screenshots/editor_tps_demo_1920x1080.jpg)
+## Benchmarks
 
-## Getting the engine
+All results come from an Apple M3. Tables show **River / Godot 4.7.2**. FPS counts application loop iterations per second, so it doesn't show how many frames reached the display.
 
-### Binary downloads
+### Games
 
-Official binaries for the Godot editor and the export templates can be found
-[on the Godot website](https://godotengine.org/download).
+Each row is the median of ten uncapped runs on Metal, alternating which engine launched first.
 
-### Compiling from source
+| Scene | Loop FPS ↑ | CPU seconds ↓ | Peak memory (MiB) ↓ |
+|---|---:|---:|---:|
+| Lanterns, 128 sprites | 457.7 / 434.8 | 2.85 / 2.97 | 82.8 / 208.7 |
+| Lanterns, 2,048 sprites | 136.3 / 139.4 | 3.92 / 5.51 | 80.2 / 194.6 |
+| Slalom | 118.2 / 108.2 | 3.56 / 4.08 | 80.1 / 193.6 |
+| Gorge, quality 1 | 72.4 / 79.8 | 3.91 / 3.72 | 82.1 / 210.4 |
 
-[See the official docs](https://docs.godotengine.org/en/latest/engine_details/development/compiling)
-for compilation instructions for every supported platform.
+### Rendering workloads from [Godot Benchmarks](https://github.com/godotengine/godot-benchmarks)
 
-## Community and contributing
+Both engines ran at 1920 × 1080 on Metal with VSync off, and Godot used its Mobile renderer. River ran its own Rust versions of these scenes.
 
-Godot is not only an engine but an ever-growing community of users and engine
-developers. The main community channels are listed [on the homepage](https://godotengine.org/community).
+| Workload | Loop FPS ↑ | p99 frame (ms) ↓ | Peak memory (MiB) ↓ |
+|---|---:|---:|---:|
+| 20,000 shapes, redrawn | 94.0 / 11.8 | 35.2 / 95.0 | 94.0 / 524.9 |
+| 10,000 shapes, redrawn | 103.4 / 25.5 | 34.4 / 46.0 | 92.9 / 439.1 |
+| 5,000 shapes, cached | 104.9 / 77.2 | 32.8 / 41.4 | 90.6 / 500.3 |
+| 500 sprites | 77.5 / 72.6 | 35.7 / 30.0 | 90.1 / 440.3 |
+| 1,000 polygons | 83.6 / 100.7 | 34.4 / 30.8 | 90.0 / 425.5 |
+| 5,000 sprites | 64.3 / 65.2 | 28.1 / 21.4 | 91.6 / 467.2 |
 
-The best way to get in touch with the core engine developers is to join the
-[Godot Contributors Chat](https://chat.godotengine.org).
+Godot was faster with 100 and 1,000 polygons and with 5,000 sprites. It also had shorter slow frames in several workloads where River had higher average FPS.
 
-To get started contributing to the project, see the [contributing guide](CONTRIBUTING.md).
-This document also includes guidelines for reporting bugs.
+### Physics
 
-## Documentation and demos
+| Workload | Median time ↓ |
+|---|---:|
+| 10,000 stationary 2D raycasts | 1.79 / 59.32 ms per batch |
 
-The official documentation is hosted on [Read the Docs](https://docs.godotengine.org).
-It is maintained by the Godot community in its own [GitHub repository](https://github.com/godotengine/godot-docs).
+### 3D in River Studio
 
-The [class reference](https://docs.godotengine.org/en/latest/classes/)
-is also accessible from the Godot editor.
+These are editor frame intervals for River's renderer in a 2556 × 1948 viewport, before and after the shared-texture change. They don't measure when frames reached the display.
 
-We also maintain official demos in their own [GitHub repository](https://github.com/godotengine/godot-demo-projects)
-as well as a list of [awesome Godot community resources](https://github.com/godotengine/awesome-godot).
+| Scene | Triangles | Before | After |
+|---|---:|---:|---:|
+| Harbor | 3,144 | 21.4 ms | 16.7 ms |
+| Mannequin | 13,932 | 21.7 ms | 16.7 ms |
+| Sponza | 262,267 | 23.0 ms | 16.7 ms |
 
-There are also a number of other
-[learning resources](https://docs.godotengine.org/en/latest/community/tutorials.html)
-provided by the community, such as text and video tutorials, demos, etc.
-Consult the [community channels](https://godotengine.org/community)
-for more information.
+## Status
 
-[![Code Triagers Badge](https://www.codetriage.com/godotengine/godot/badges/users.svg)](https://www.codetriage.com/godotengine/godot)
-[![Translate on Weblate](https://hosted.weblate.org/widgets/godot-engine/-/godot/svg-badge.svg)](https://hosted.weblate.org/engage/godot-engine/?utm_source=widget)
+River Studio is early and currently runs on macOS with Apple silicon. This branch contains River's branding. The River runtime and renderer are developed separately and aren't public yet. Windows and Linux builds haven't been tested.
+
+## Building
+
+Build it the same way as Godot. See [compiling Godot](https://docs.godotengine.org/en/latest/engine_details/development/compiling).
+
+## Credits and license
+
+River Studio is built on Godot Engine, which is © 2014-present Godot Engine contributors and © 2007-2014 Juan Linietsky and Ariel Manzur. Godot is released under the [MIT license](LICENSE.txt). River Studio is an independent project and isn't affiliated with or endorsed by the Godot Foundation. Godot's documentation at [docs.godotengine.org](https://docs.godotengine.org) applies to the editor.
