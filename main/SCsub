@@ -3,6 +3,8 @@ from misc.utility.scons_hints import *
 
 Import("env")
 
+import os
+
 import main_builders
 
 env.main_sources = []
@@ -19,7 +21,7 @@ if env["tests"]:
 
 env_main.CommandNoCache(
     "#main/splash.gen.h",
-    "#main/splash.png",
+    os.environ.get("RIVER_ICON", "#main/splash.png"),
     env.Run(main_builders.make_splash),
 )
 
@@ -32,7 +34,7 @@ if env_main.editor_build and not env_main["no_editor_splash"]:
 
 env_main.CommandNoCache(
     "#main/app_icon.gen.h",
-    "#main/app_icon.png",
+    os.environ.get("RIVER_ICON", "#main/app_icon.png"),
     env.Run(main_builders.make_app_icon),
 )
 
